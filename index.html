@@ -714,7 +714,7 @@ function renderRevs(){var st=ic('star','f'),R=[
 ["قاسم ر.","اليوزر اللي اشتريته جاني مضبوط وبنفس الوصف، ثقة.",4],
 ["دعاء مضهر .","الدعم الفني خوش ناس وصبورين، حلولي مشكلتي بدقيقتين."],
 ["أبو سجاد","اشتريت شبه ثلاثي وطلع مثل ما توقعت، شغل نظيف."],
-["فاطمة كامل عباس.","ماشاء الله شغل احترافي، وإن شاء الله أرجع أشتري منهم قريب."]
+["دانيه فاضل.","ماشاء الله شغل احترافي، وإن شاء الله أرجع أشتري منهم قريب."]
 ];document.getElementById("revs").innerHTML=R.map(function(r,i){var n=r[2]||5,s="";for(var k=0;k<n;k++)s+=st;return '<div class="rev"><div class="who"><div class="av">'+av(i)+'</div>'+r[0]+' <span class="rate">'+s+'</span></div>'+r[1]+'</div>'}).join("")}
 function thUi(dk){document.getElementById("tu").setAttribute("href","#i-"+(dk?"sun":"moon"))}
 function theme(){var d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme: dark)").matches;dk=!dk;d.dataset.theme=dk?"dark":"light";thUi(dk);try{localStorage.setItem("th",dk?"dark":"light")}catch(e){}}
