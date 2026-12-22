@@ -435,6 +435,15 @@ header a.ib{display:grid;place-items:center;text-decoration:none;background:none
 @media (prefers-reduced-motion:reduce){#intro *{transition:none!important;animation:none!important}}
 </style>
 <style>#intro .o:first-child i svg,#intro .o:last-child i svg{filter:brightness(0) invert(.9)}</style>
+<style>
+@media (min-width:768px){
+ #sections{display:block!important;column-count:2;column-gap:20px;padding:0 14px!important}
+ #sections>*{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+ #sections>.sc{margin-bottom:14px;display:block}
+ #sections>.banner{margin:0 0 14px!important;width:auto!important}
+}
+@media (min-width:1100px){#sections{column-count:3}}
+</style>
 </head>
 <body>
 <div id="intro"><div class="bgg"></div><div class="st" id="inS"><svg class="rg" viewBox="0 0 120 120"><defs><linearGradient id="inG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".55" stop-color="#e0457b"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs><circle cx="60" cy="60" r="56"/></svg><div id="inO"></div><img id="inL" alt=""></div></div>
