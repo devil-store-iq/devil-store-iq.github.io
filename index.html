@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="google-site-verification" content="2F0oGIp9zrHx2MvQgC_pg9K5k6RZ0mXqGEq5Y8BXwS0" />
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -579,7 +579,7 @@ function menu(o){document.getElementById("drawer").classList.toggle("open",!!o);
 function go(i){menu(0);setTimeout(function(){document.getElementById("s"+i).scrollIntoView()},200)}
 var st=ic('star','f')+ic('star','f')+ic('star','f')+ic('star','f')+ic('star','f');
 renderRevs();
-function add(b,i,j){var p=S[i].items[j],k=i+"-"+j;L[k]=L[k]||{n:p[0],pr:p[2]/100,q:0};L[k].q++;recount();b.textContent="تمت الإضافة";toast("أضيف المنتج إلى السلة");setTimeout(function(){b.textContent="أضف إلى السلة"},1500)}
+function add(b,i,j){var p=S[i].items[j],k=i+"-"+j;L[k]=L[k]||{n:p[0],pr:p[2]/100,q:0,c:p[1]};L[k].q++;recount();b.textContent="تمت الإضافة";toast("أضيف المنتج إلى السلة");setTimeout(function(){b.textContent="أضف إلى السلة"},1500)}
 function fmt(v){var c=C.filter(function(x){return x[0]==cur})[0],n=v*c[3];return (cur=="IQD"?Math.round(n).toLocaleString("en"):n.toFixed(2))+" "+c[1]}
 function repaint(){document.querySelectorAll(".price").forEach(function(e){e.textContent=fmt(+e.dataset.p)});document.getElementById("cb").textContent=cur}
 function recount(){var bb=document.getElementById("cnt");bb.classList.remove("bump");void bb.offsetWidth;bb.classList.add("bump");cart=0;for(var k in L){if(L[k].q<=0)delete L[k];else cart+=L[k].q}document.getElementById("cnt").textContent=cart}
@@ -596,7 +596,7 @@ function setUser(n,id){user=n;uid=id;document.getElementById("ub").classList.add
 async function doLogin(){var id=document.getElementById("u1").value.trim().toLowerCase().replace(/\s|-/g,""),p=document.getElementById("u2").value,nm=document.getElementById("u0").value.replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,40);
  if(!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)||/^\+?\d{8,15}$/.test(id))){er("أدخل بريداً إلكترونياً صحيحاً أو رقم جوال");return}
  if(p.length<8||p.length>64||!/[A-Za-z\u0600-\u06FF]/.test(p)||!/\d/.test(p)){er("كلمة المرور 8 أحرف على الأقل وفيها حروف وأرقام");return}
- if(!(window.crypto&&crypto.subtle)){er("المتصفح لا يدعم التشفير المطلوب");return}
+ if(!(window.crypto&&crypto.subtle)){er("المتصفح لا يدعم التشفير المطلوب");return}if(API_ON){return apiAuth(id,p,nm)}
  var A=acc();
  if(reg){if(!nm){er("اكتب اسمك");return}if(A[id]){er("هذا الحساب موجود من قبل، سجّل دخولك");return}
   var s=hex(crypto.getRandomValues(new Uint8Array(16)));A[id]={n:nm,s:s,h:await hp(p,s),d:Date.now(),o:[]};
@@ -607,7 +607,7 @@ async function doLogin(){var id=document.getElementById("u1").value.trim().toLow
   var a=A[id];if(!a||(await hp(p,a.s))!==a.h){LK.n=(LK.n||0)+1;if(LK.n>=5){LK.u=Date.now()+Math.min(60,5*Math.pow(2,Math.floor(LK.n/5)-1))*60000}try{localStorage.setItem("lk",JSON.stringify(LK))}catch(e){}er("البيانات غير صحيحة أو الحساب غير موجود");return}
   try{localStorage.removeItem("lk")}catch(e){}setUser(a.n,id);closeAll();toast("أهلاً بعودتك "+a.n);afterAuth()}}
 (function(){try{var a=acc()[localStorage.getItem("ses")];if(a){user=a.n;uid=localStorage.getItem("ses");document.getElementById("ub").classList.add("in")}}catch(e){}})();
-function logout(){user=null;uid=null;try{localStorage.removeItem("ses")}catch(e){}document.getElementById("ub").classList.remove("in");closeAll();toast("تم تسجيل الخروج")}
+function logout(){if(API_ON)api("POST","/api/logout");SO=null;user=null;uid=null;try{localStorage.removeItem("ses")}catch(e){}document.getElementById("ub").classList.remove("in");closeAll();toast("تم تسجيل الخروج")}
 function favs(){try{return JSON.parse(localStorage.getItem("fv")||"[]")}catch(e){return[]}}
 function isFav(i,j){return favs().indexOf(i+"-"+j)>-1}
 function fav(b,i,j){var a=favs(),k=i+"-"+j,x=a.indexOf(k);if(x>-1)a.splice(x,1);else a.push(k);try{localStorage.setItem("fv",JSON.stringify(a))}catch(e){}b.classList.toggle("on",x<0);toast(x<0?"أُضيف إلى المفضلة":"أُزيل من المفضلة")}
@@ -648,11 +648,29 @@ function moreHtml(){function r(ic,t,d,oc,sw,x){return '<button class="mr" onclic
 (function(){var d=document.getElementById("drawer"),sh=document.getElementById("sheet");function chk(){if(!d.classList.contains("open")&&!sh.classList.contains("open")){var a=document.querySelectorAll("#bnav button");for(var i=0;i<a.length;i++)a[i].classList.toggle("on",i==0)}}
  new MutationObserver(chk).observe(d,{attributes:true,attributeFilter:["class"]});new MutationObserver(chk).observe(sh,{attributes:true,attributeFilter:["class"]});
  var c=document.getElementById("cnt"),bc=document.getElementById("bcn");function sync(){bc.textContent=c.textContent;bc.style.display=(+c.textContent>0)?"":"none"}sync();new MutationObserver(sync).observe(c,{childList:true,characterData:true,subtree:true})})();
+var API_ON=false,SO=null;
+function api(m,u,b){return fetch(u,{method:m,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"devil"},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().then(function(j){return{ok:r.ok,status:r.status,j:j}})})}
+function loadMe(){return api("GET","/api/me").then(function(r){if(r.ok&&r.j.user){SO=r.j;setUser(r.j.user.name,r.j.user.login)}return r}).catch(function(){})}
+function apiAuth(id,p,nm){var b=document.getElementById("lb");if(b)b.disabled=true;
+ api("POST","/api/"+(reg?"register":"login"),{login:id,password:p,name:nm}).then(function(r){if(b)b.disabled=false;
+  if(!r.ok){er(r.j.error||"تعذر الدخول");return}
+  loadMe().then(function(){closeAll();toast(reg?"تم إنشاء حسابك، أهلاً "+user:"أهلاً بعودتك "+user);afterAuth()})}).catch(function(){if(b)b.disabled=false;er("تعذر الاتصال بالسيرفر")})}
+function acctApi(){var o=(SO&&SO.orders)||[],u=(SO&&SO.user)||{name:user,login:uid,created:0},LB={pending:"قيد المراجعة",paid:"مدفوع",delivered:"تم التسليم",rejected:"مرفوض"};
+ var h='<div class="pf"><div class="pa">'+esc((u.name||"?").charAt(0))+'</div><div><b>'+esc(u.name)+'</b><div class="nt" style="text-align:start;margin:0">'+esc(u.login||"")+'</div>'+(u.created?'<div class="nt" style="text-align:start;margin:0">عضو منذ '+new Date(u.created).toLocaleDateString("ar")+'</div>':'')+'</div></div><h4 style="margin:14px 0 6px">طلباتي ('+o.length+')</h4>';
+ if(!o.length)h+='<p class="nt" style="margin:10px 0">ما كو طلبات بعد، أضف منتج للسلة وأتمم الطلب.</p>';
+ else h+=o.slice(0,10).map(function(x){return '<div class="crow"><div class="nm"><b>'+esc(x.code)+'</b> · '+esc(x.items.map(function(i){return i.name+" × "+i.q}).join("، "))+'<div class="nt" style="text-align:start;margin:0">'+new Date(x.created).toLocaleDateString("ar")+' · '+esc(LB[x.status]||x.status)+'</div></div><b>'+x.total.toLocaleString("en")+' د.ع</b></div>'}).join("");
+ return h+'<button class="btn alt" style="margin-top:14px;width:100%" onclick="logout()">تسجيل الخروج</button>'}
+function apiPay(){var ks=Object.keys(L);if(!ks.length)return;var items=ks.map(function(k){return{id:L[k].c,q:L[k].q}});
+ api("POST","/api/orders",{items:items}).then(function(r){if(!r.ok){toast(r.j.error||"تعذر إرسال الطلب");if(r.status==401){closeAll();openSheet("login")}return}
+  var code=r.j.code;try{navigator.clipboard.writeText("طلب "+code+"\nالمبلغ: "+r.j.total.toLocaleString("en")+" د.ع\nالاسم: "+user)}catch(e){}
+  L={};recount();loadMe();closeAll();toast("تم تسجيل طلبك "+code+"، أرسل إيصال كي كارد على تيليجرام");window.open("https://t.me/zoro529","_blank")}).catch(function(){toast("تعذر الاتصال بالسيرفر")})}
+api("GET","/api/me").then(function(r){if(!r.j||typeof r.j!=="object")return;API_ON=true;
+ if(r.ok&&r.j.user){SO=r.j;setUser(r.j.user.name,r.j.user.login)}else if(uid){user=null;uid=null;try{localStorage.removeItem("ses")}catch(e){}document.getElementById("ub").classList.remove("in")}}).catch(function(){});
 var pendingPay=0;
 function afterAuth(){if(pendingPay&&Object.keys(L).length){pendingPay=0;setTimeout(function(){openSheet("pay")},350)}else setTimeout(offerNt,900)}
 var QI_CARD="";/* ضع هنا رقم بطاقة كي كارد الخاصة بالمتجر ليظهر للزبون */
 function checkout(){if(!user){pendingPay=1;openSheet("login");toast("سجّل دخولك أو أنشئ حساباً لإتمام الدفع");return} var ks=Object.keys(L);if(!ks.length)return;openSheet("pay")}
-function confirmPay(code){var ks=Object.keys(L);if(!user||!ks.length)return;var t=0,it=ks.map(function(k){var x=L[k];t+=x.pr*x.q;return x.n+" × "+x.q}).join("، ");
+function confirmPay(code){if(API_ON)return apiPay();var ks=Object.keys(L);if(!user||!ks.length)return;var t=0,it=ks.map(function(k){var x=L[k];t+=x.pr*x.q;return x.n+" × "+x.q}).join("، ");
  var A=acc();if(A[uid]){A[uid].o=A[uid].o||[];A[uid].o.push({d:Date.now(),i:it,t:t,c:code});try{localStorage.setItem("acc",JSON.stringify(A))}catch(e){}}
  try{navigator.clipboard.writeText("طلب "+code+"\n"+it+"\nالمبلغ: "+Math.round(t*349).toLocaleString("en")+" د.ع\nالاسم: "+user)}catch(e){}
  L={};recount();closeAll();toast("تم تسجيل طلبك، أرسل إيصال كي كارد على تيليجرام");window.open("https://t.me/zoro529","_blank")}
@@ -660,7 +678,7 @@ function openItem(i,j){var p=S[i].items[j],im=p[5],o=p[6],g=G[i%6],s=document.ge
 s.innerHTML='<div class="sh"><span>'+p[0]+'</span><button class="ib" aria-label="إغلاق" onclick="closeAll()">'+ic('x')+'</button></div><div class="pd"><div class="pimg" style="background-image:'+(im?'url('+im+');background-size:contain;background-repeat:no-repeat;background-color:#0b0816;max-height:68vh;aspect-ratio:'+(p[7]||1):'linear-gradient(160deg,'+g[0]+','+g[1]+')')+'">'+(o?'<span class="off">-'+Math.round((1-p[2]/o)*100)+'%</span>':'')+(im?'<i class="lgbadge"></i><span class="dvpill"><i class="lgbadge"></i>ديفل ستور</span>':'')+'</div><h2>'+p[0]+'</h2><div class="rate">5 '+ic('star','f')+'</div><div class="pbig">'+(o?'<span class="price old" data-p="'+o/100+'">'+fmt(o/100)+'</span>':'')+'<span class="price" data-p="'+p[2]/100+'">'+fmt(p[2]/100)+'</span>'+(o?'<span class="save">وفرت '+fmt((o-p[2])/100)+'</span>':'')+'</div><div class="pchips"><span>'+ic('bolt')+'تسليم فوري</span><span>'+ic('shield')+'ضمان على جودة الخدمة</span></div><div class="pwarn"><div>'+ic('alert')+'تنبيه: في حال اشتريت اليوزر أو الحساب لا يمكن استرجاعه</div><div>'+ic('alert')+'تأكد من الحساب المطلوب قبل إتمام الطلب</div></div><div class="pact">'+(p[3]?'<button class="btn" onclick="add(this,'+i+','+j+')">أضف إلى السلة</button>':'<button class="btn off" disabled>نفدت الكمية</button>')+'<a class="btn alt" href="https://t.me/zoro529" target="_blank" rel="noopener">اسأل عن الخدمة على تيليجرام</a></div></div>';
 s.classList.add("full");s.classList.add("open");document.getElementById("scrim").classList.add("open");s.scrollTop=0}
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
-function acctHtml(){var a=acc()[uid]||{},o=a.o||[],d=a.d?new Date(a.d).toLocaleDateString("ar"):"",
+function acctHtml(){if(API_ON)return acctApi();var a=acc()[uid]||{},o=a.o||[],d=a.d?new Date(a.d).toLocaleDateString("ar"):"",
  h='<div class="pf"><div class="pa">'+esc((user||"?").charAt(0))+'</div><div><b>'+esc(user)+'</b><div class="nt" style="text-align:start;margin:0">'+esc(uid||"")+'</div>'+(d?'<div class="nt" style="text-align:start;margin:0">عضو منذ '+d+'</div>':'')+'</div></div><h4 style="margin:14px 0 6px">طلباتي ('+o.length+')</h4>';
  if(!o.length)h+='<p class="nt" style="margin:10px 0">ما كو طلبات بعد، أضف منتج للسلة وأتمم الطلب.</p>';
  else h+=o.slice().reverse().slice(0,10).map(function(x){return '<div class="crow"><div class="nm">'+esc(x.i)+'<div class="nt" style="text-align:start;margin:0">'+new Date(x.d).toLocaleDateString("ar")+'</div></div><b style="color:var(--primary)">'+fmt(x.t)+'</b></div>'}).join("");
@@ -671,7 +689,7 @@ function openSheet(t,a){var ti,b="",foc=0;
  else if(t=="pay"){ti="الدفع عبر كي كارد";var code="DV-"+String(Date.now()).slice(-6),tp=0,rows=Object.keys(L).map(function(q){var x=L[q];tp+=x.pr*x.q;return '<div class="row"><span>'+esc(x.n)+' × '+x.q+'</span><span>'+fmt(x.pr*x.q)+'</span></div>'}).join("");
  b='<div class="qi" style="border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px">'+rows+'<div class="tot"><span>الإجمالي</span><span>'+fmt(tp)+'</span></div><div style="font-size:12px;color:var(--muted)">المبلغ بالدينار العراقي: <b>'+Math.round(tp*349).toLocaleString("en")+' د.ع</b></div></div>'
  +'<div style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:14px;padding:14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px">'+ic('card')+'الدفع عبر كي كارد فقط</div><p style="margin:8px 0 0;font-size:13px;line-height:1.8">1) ادفع المبلغ بواسطة بطاقة كي كارد.<br>2) أرسل إيصال الدفع مع رقم طلبك للدعم على تيليجرام.<br>3) يتم تسليم طلبك بعد تأكيد الدفع.</p>'+(QI_CARD?'<div style="margin-top:10px;background:#0003;border-radius:10px;padding:8px;direction:ltr;text-align:center;font-weight:700;letter-spacing:1px">'+esc(QI_CARD)+'</div>':'<p style="margin:8px 0 0;font-size:12px;opacity:.9">رقم البطاقة يرسله لك الدعم على تيليجرام عند تأكيد الطلب.</p>')+'</div>'
- +'<p style="text-align:center;font-size:13px;margin:0 0 10px">رقم طلبك: <b>'+code+'</b></p><button class="btn" style="padding:12px;font-size:15px" onclick="confirmPay(\''+code+'\')">تأكيد الطلب وفتح تيليجرام</button><button class="btn alt" style="padding:12px;font-size:14px;margin-top:8px" onclick="openSheet(\'cart\')">رجوع للسلة</button>'}
+ +(API_ON?'<p style="text-align:center;font-size:13px;margin:0 0 10px">سيظهر رقم طلبك بعد التأكيد</p>':'<p style="text-align:center;font-size:13px;margin:0 0 10px">رقم طلبك: <b>'+code+'</b></p>')+'<button class="btn" style="padding:12px;font-size:15px" onclick="confirmPay(\''+code+'\')">تأكيد الطلب وفتح تيليجرام</button><button class="btn alt" style="padding:12px;font-size:14px;margin-top:8px" onclick="openSheet(\'cart\')">رجوع للسلة</button>'}
  else if(t=="fav"){ti="المفضلة";var fa=favs().filter(function(x){var q=x.split("-");return S[q[0]]&&S[q[0]].items&&S[q[0]].items[q[1]]});b=fa.length?'<div class="gr">'+fa.map(function(x){var q=x.split("-");return card(+q[0],+q[1])}).join("")+'</div>':'<p class="nt" style="margin:24px 0;text-align:center">ما أضفت أي منتج للمفضلة بعد. اضغط على القلب بأي منتج لحفظه هنا.</p>'}
  else if(t=="nt"){ti="تفعيل الإشعارات";b='<div style="text-align:center;padding:6px 0 14px"><div style="width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;background:rgba(124,58,237,.14);color:var(--primary)"><svg class="ic" style="width:30px;height:30px"><use href="#i-bell"/></svg></div><p style="font-weight:800;font-size:16px;margin:0 0 6px">خلّي طلباتك توصلك أول بأول</p><p class="nt" style="margin:0 0 16px">فعّل الإشعارات حتى توصلك تنبيهات حالة طلبك والعروض الجديدة من ديفل ستور.</p></div><button class="btn" style="padding:12px;font-size:15px" onclick="enableNt()">تفعيل الإشعارات</button><button class="btn alt" style="padding:12px;font-size:14px;margin-top:8px" onclick="closeAll()">لاحقاً</button>'}
  else if(t=="more"){ti="المزيد";b=moreHtml()}
